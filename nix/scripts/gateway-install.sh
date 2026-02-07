@@ -80,4 +80,14 @@ if [ -n "$hasown_src" ]; then
   fi
 fi
 
+# Work around missing dependency declaration in ts-mls (expects @noble/hashes).
+# This shows up when loading local extensions that depend on ts-mls.
+noble_hashes_src="$(find "$out/lib/openclaw/node_modules/.pnpm" -path "*/@noble+hashes@*/node_modules/@noble/hashes" -print | head -n 1)"
+if [ -n "$noble_hashes_src" ]; then
+  if [ ! -e "$out/lib/openclaw/node_modules/@noble/hashes" ]; then
+    mkdir -p "$out/lib/openclaw/node_modules/@noble"
+    ln -s "$noble_hashes_src" "$out/lib/openclaw/node_modules/@noble/hashes"
+  fi
+fi
+
 bash -e -c '. "$STDENV_SETUP"; makeWrapper "$NODE_BIN" "$out/bin/openclaw" --add-flags "$out/lib/openclaw/dist/index.js" --set-default OPENCLAW_NIX_MODE "1"'
