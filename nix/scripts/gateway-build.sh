@@ -37,3 +37,8 @@ pnpm build
 pnpm ui:build
 CI=true pnpm prune --prod
 rm -rf node_modules/.pnpm/node_modules
+
+# pnpm prune --prod clears workspace package node_modules (including extensions/*),
+# but OpenClaw can load "localPath" extensions directly from ./extensions at runtime.
+# Rehydrate prod deps for the extensions we ship so plugin resolution works in Nix builds.
+pnpm --filter @openclaw/marmot-ts... install --offline --frozen-lockfile --ignore-scripts --prod
